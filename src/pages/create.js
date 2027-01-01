@@ -15,7 +15,7 @@ const WORDS = {
     list: [['Free to finish', 'What you sell only saves time.'], ['Dresses the player', 'In your own style. In a chess game they can simply sit at the table.'], ['Has a fitting room', 'When square.fitting is true, show only the character.']],
     add: 'Ask what they are wearing', seven: 'A character is seven flat pictures. Use them as textures, sprites, colours or letters.',
     sells: 'Sell a shortcut', sellsLead: 'Put it in your world with its price. When the player touches it, we ask them and take the payment. Your game hears yes or no.', starter: 'Download the starter game',
-    one: '1. Try it', drop: 'Drop your ZIP here, or choose it', dropLead: 'With index.html inside. Up to 20 MB.', link: 'or just test a link', go: 'Open',
+    one: '1. Try it', drop: 'Drop your ZIP here, or choose it', dropLead: 'With index.html inside. Up to 20 MB.', link: 'or test the one running on your computer', go: 'Open',
     checks: ['It said hello', 'It drew the outfit', 'It changed clothes when asked'], wait: 'Opening it…', good: 'It passes.',
     noIndex: 'There is no index.html in that ZIP.', big: 'That ZIP is bigger than 20 MB.', bad: 'That did not open.',
     two: '2. Put your prices', name: 'Name of the game', item: 'What you sell', price: 'USDC', once: 'Keeps it', more: 'Add another', same: 'Use the same names in square.buy().',
@@ -27,7 +27,7 @@ const WORDS = {
     list: [['Se termina gratis', 'Lo que vendes solo ahorra tiempo.'], ['Viste al jugador', 'A tu manera. En un ajedrez basta con sentarlo a la mesa.'], ['Tiene probador', 'Cuando square.fitting es verdadero, muestra solo al personaje.']],
     add: 'Pregunta qué lleva puesto', seven: 'Un personaje son siete imágenes planas. Úsalas como texturas, dibujos, colores o letras.',
     sells: 'Vende un atajo', sellsLead: 'Ponlo en tu mundo con su precio. Cuando el jugador lo toca, nosotros le preguntamos y cobramos. Tu juego recibe un sí o un no.', starter: 'Descargar el juego de ejemplo',
-    one: '1. Pruébalo', drop: 'Suelta tu ZIP aquí, o elígelo', dropLead: 'Con index.html adentro. Hasta 20 MB.', link: 'o solo prueba un enlace', go: 'Abrir',
+    one: '1. Pruébalo', drop: 'Suelta tu ZIP aquí, o elígelo', dropLead: 'Con index.html adentro. Hasta 20 MB.', link: 'o prueba el que corre en tu computadora', go: 'Abrir',
     checks: ['Saludó', 'Dibujó la ropa', 'Se cambió cuando se lo pedimos'], wait: 'Abriéndolo…', good: 'Cumple.',
     noIndex: 'En ese ZIP no hay un index.html.', big: 'Ese ZIP pasa de 20 MB.', bad: 'No se pudo abrir.',
     two: '2. Pon tus precios', name: 'Nombre del juego', item: 'Qué vendes', price: 'USDC', once: 'Se lo queda', more: 'Agregar otro', same: 'Usa los mismos nombres en square.buy().',
@@ -56,7 +56,7 @@ export function createPage(page) {
   const result = h('p.note', { role: 'status' })
   const stage = h('div.stage')
   const name = h('input', { type: 'text', maxlength: 40, placeholder: words.name, 'aria-label': words.name })
-  const address = h('input', { type: 'url', placeholder: 'https://', 'aria-label': words.link })
+  const address = h('input', { type: 'url', placeholder: 'http://localhost:3000', 'aria-label': words.link })
   const file = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true })
   const shop = h('div.prices')
   let open = null
@@ -132,7 +132,7 @@ export function createPage(page) {
     h('header.head', {}, h('h1', { text: words.title }), h('p', { text: words.lead })),
     h('div.sheet.sender', {},
       h('h2', { text: words.one }), drop, file,
-      h('form.row', { onsubmit: (e) => { e.preventDefault(); if (/^https?:\/\//.test(address.value)) test(address.value) } }, h('span', { text: words.link }), address, h('button.bark', { text: words.go })),
+      h('form.row', { onsubmit: (e) => { e.preventDefault(); if (/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(address.value)) test(address.value) } }, h('span', { text: words.link }), address, h('button.bark', { text: words.go })),
       stage, h('ul.checks', {}, ...marks), result,
       h('h2', { text: words.two }), name, shop,
       h('div.row', {}, h('button.bark', { type: 'button', text: words.more, onclick: () => shop.children.length < 5 && shop.append(row()) }), h('small', { text: words.same })),

@@ -8,14 +8,15 @@ const TYPES = {
 }
 
 // Someone else's code. Even opened on its own, it gets no access to this site's storage or wallets, and it can
-// only load what came in its ZIP and what this site serves: nothing can be swapped in after the review.
-const policy = (site) => [
+// only load what came in its own ZIP, plus square.js: nothing can be swapped in after the review.
+const policy = (site, id) => [
   'sandbox allow-scripts allow-pointer-lock',
-  `default-src ${site} https://chamelotgame.pages.dev 'unsafe-inline' 'unsafe-eval' blob: data:`,
+  `default-src ${site}/u/${id}/ ${site}/square.js https://chamelotgame.pages.dev/square.js 'unsafe-inline' 'unsafe-eval' blob: data:`,
   "frame-src 'none'", "form-action 'none'", "base-uri 'none'",
 ].join('; ')
 
 export async function onRequestGet({ request, params, env }) {
+  if (!/^[0-9a-f]{64}$/.test(params.id)) return new Response('Not here', { status: 404 })
   const path = [params.path ?? []].flat().join('/') || 'index.html'
   if (!params.path?.length && !new URL(request.url).pathname.endsWith('/')) return Response.redirect(`${request.url}/`, 301)
   const game = await env.GAMES.get(params.id, { type: 'arrayBuffer', cacheTtl: 3600 })
@@ -24,7 +25,7 @@ export async function onRequestGet({ request, params, env }) {
   return new Response(file, {
     headers: {
       'Content-Type': TYPES[path.split('.').pop().toLowerCase()] ?? 'application/octet-stream',
-      'Content-Security-Policy': policy(new URL(request.url).origin),
+      'Content-Security-Policy': policy(new URL(request.url).origin, params.id),
       'Access-Control-Allow-Origin': '*',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'public, max-age=86400',
