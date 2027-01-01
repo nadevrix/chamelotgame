@@ -113,4 +113,4 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 | `functions/` | Two small Cloudflare functions that receive and serve uploaded games |
 | `kit/` | A three.js person that wears the seven pictures, free to copy |
 
-Built on 1 January 2027 for Stellar Hacks: Full Orbit. The code was written with Claude Code. Pictures were generated with Codex, and none of them shows a real person. Fonts: Shrikhand and Onest, both under the Open Font License. Code is under the [MIT License](LICENSE).
+Built on 1 January 2027. The code was written with Claude Code. Pictures were generated with Codex, and none of them shows a real person. Fonts: Shrikhand and Onest, both under the Open Font License. Code is under the [MIT License](LICENSE).
