@@ -7,7 +7,7 @@ import { dressed, followOutfit } from './wardrobe.js'
  * The frame has no origin of its own, so a game cannot read this page, its storage or a wallet.
  * All it can do is ask: what is the player wearing, what do they own, may I sell them this.
  */
-export function gameFrame(game, { fitting = false, player = null, owned = () => ({}), buy = async () => false, onDrawn } = {}) {
+export function gameFrame(game, { fitting = false, player = null, owned = () => ({}), buy = async () => false, onDrawn, onSells } = {}) {
   const frame = h('iframe', {
     src: game.url + (fitting ? `${game.url.includes('?') ? '&' : '?'}fitting` : ''),
     title: game.name, sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay; fullscreen; gamepad',
@@ -27,6 +27,9 @@ export function gameFrame(game, { fitting = false, player = null, owned = () => 
       tell('init', { skin: await dressed(), owned: await owned(), prices, player, fitting, lang: lang() })
     }
     if (type === 'worn') onDrawn?.()
+    if (type === 'sells' && Array.isArray(event.data.items)) {
+      onSells?.(event.data.items.map((item) => ({ name: String(item?.name).slice(0, 40), price: Number(item?.price), once: item?.once !== false })).filter((item) => item.price > 0).slice(0, 10))
+    }
     if (type === 'buy') {
       let ok = false
       if (!fitting && !asking && Object.hasOwn(game.items ?? {}, item) && Date.now() > quietUntil) {

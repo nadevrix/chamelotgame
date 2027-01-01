@@ -85,11 +85,24 @@ const CLOTH = [
   texture('sequins', 'Pink sequins', 'Lentejuelas'),
   texture('foil', 'Kitchen foil', 'Papel aluminio'),
 ]
-export const TEXTURES = [...FACES, ...HAIR, ...CLOTH]
+/** Textures the arcade sells, each for one piece. The small picture is the exact one listed in the contract. */
+const premium = (id, piece, price, en, es) => ({ ...texture(id, en, es), piece, price, url: `/textures/premium/${id}.webp`, small: `/textures/premium/${id}-128.webp` })
+export const PREMIUM = [
+  premium('gold-mask', 'head', 1, 'Gold mask', 'Máscara de oro'),
+  premium('fire-hair', 'hair', 0.75, 'Fire hair', 'Pelo de fuego'),
+  premium('galaxy', 'shirt', 1, 'Galaxy velvet', 'Terciopelo galaxia'),
+  premium('stained-glass', 'shirt', 0.75, 'Stained glass', 'Vitral'),
+  premium('koi-silk', 'trousers', 0.75, 'Koi silk', 'Seda koi'),
+  premium('molten-gold', 'shoes', 0.5, 'Molten gold', 'Oro líquido'),
+  premium('peacock', 'hat', 0.75, 'Peacock', 'Pavo real'),
+  premium('butterfly', 'extra', 0.5, 'Butterfly wing', 'Ala de mariposa'),
+]
+export const TEXTURES = [...FACES, ...HAIR, ...CLOTH, ...PREMIUM]
 
 /** What hangs on the wall for a piece: what it is meant for, and what also fits. */
 export function wall(piece) {
-  if (piece === 'head') return { own: FACES, also: CLOTH }
-  if (piece === 'hair') return { own: HAIR, also: CLOTH }
-  return { own: CLOTH, also: HAIR }
+  const sold = PREMIUM.filter((texture) => texture.piece === piece)
+  if (piece === 'head') return { own: FACES, also: CLOTH, sold }
+  if (piece === 'hair') return { own: HAIR, also: CLOTH, sold }
+  return { own: CLOTH, also: HAIR, sold }
 }

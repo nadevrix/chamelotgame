@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
-import { GAMES, PIECES, TEXTURES, wall } from '../src/catalog.js'
+import { GAMES, PIECES, PREMIUM, TEXTURES, wall } from '../src/catalog.js'
 
 const chain = JSON.parse(readFileSync('src/chain.json', 'utf8'))
 
@@ -18,6 +18,14 @@ test('every game dresses the player, has a fitting room and only sells what the 
     assert.match(code, /square\.onSkin\(|person\(square/, `${game.id} never draws the outfit`)
     assert.match(code, /square\.fitting/, `${game.id} has no fitting room`)
     for (const [, item] of code.matchAll(/square\.(?:buy|owned|price)\('(\w+)'\)/g)) assert.ok(item in game.items, `${game.id} uses unknown item ${item}`)
+  }
+})
+
+test('what we sell fits in the contract and has a number there', () => {
+  const { textures } = JSON.parse(readFileSync('src/chain.json', 'utf8'))
+  for (const texture of PREMIUM) {
+    assert.ok(statSync(`public${texture.small}`).size <= 12 * 1024, `${texture.id} is too heavy`)
+    assert.ok(textures[texture.id] > 0, `${texture.id} is not for sale yet`)
   }
 })
 

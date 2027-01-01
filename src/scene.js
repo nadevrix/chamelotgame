@@ -1,7 +1,9 @@
-// The moving front of the shop: light in the air, layers with depth, and a chameleon after a fly.
+// The moving front of the shop: light in the air, layers with depth, and a chameleon that watches a fly.
+import { wake } from './leon.js'
+
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const EVERY = 5.5
-const STRIKE = 0.42
+const ROUND = 12 // seconds the fly takes to go around and rest on the chameleon's nose
+const REST = 8.6
 const MOTES = 46
 
 /** Dust in the sunlight. Drawn from one soft dot. */
@@ -30,15 +32,14 @@ function dust(canvas) {
 }
 
 export function liveScene(front) {
-  const [canvas, fly, tongue, leon] = ['.dust', '.fly', '.lick', '.leon'].map((name) => front.querySelector(name))
-  if (still()) { fly.remove(); tongue.remove(); return () => {} }
+  const [canvas, fly, leon] = ['.dust', '.fly', '.leon'].map((name) => front.querySelector(name))
+  if (still()) { fly.remove(); return () => {} }
   const draw = dust(canvas)
+  const chameleon = wake(leon)
   const at = { x: 0, y: 0, face: 1 }
   const look = { x: 0, y: 0, toX: 0, toY: 0 }
   let goal = null
-  let dodge = 0
   let clock = 0
-  let strike = 0
   let running = true
   let before = performance.now()
   front.addEventListener('pointermove', (e) => {
@@ -56,7 +57,6 @@ export function liveScene(front) {
     before = now
     const box = front.getBoundingClientRect()
     if (box.bottom < 0) return
-    const last = clock
     clock += dt
     draw(clock, box.width, Math.min(box.height, 1100))
     look.x += (look.toX - look.x) * Math.min(1, dt * 3)
@@ -65,27 +65,27 @@ export function liveScene(front) {
     front.style.setProperty('--y', look.y.toFixed(4))
 
     const head = leon.getBoundingClientRect()
-    const mouth = { x: head.left - box.left + head.width * 0.035, y: head.top - box.top + head.height * 0.37 }
-    // It keeps to the air in front of the chameleon, and comes closer to the pointer.
-    const idle = { x: mouth.x - head.width * (0.34 + Math.sin(clock * 0.6) * 0.16), y: mouth.y - head.height * (0.16 + Math.sin(clock * 1.1) * 0.2) }
-    const to = goal && goal.y < mouth.y + head.height * 0.5 ? { x: Math.min(goal.x, mouth.x - 60), y: goal.y } : idle
-    const x = at.x + (to.x + Math.sin(clock * 8) * 9 - at.x) * Math.min(1, dt * 3.4)
-    at.y += (to.y - dodge + Math.cos(clock * 10) * 9 - at.y) * Math.min(1, dt * 4)
-    if (Math.abs(x - at.x) > 0.7) at.face = x > at.x ? 1 : -1
+    const eye = { x: head.left - box.left + head.width * 0.122, y: head.top - box.top + head.height * 0.28 }
+    const nose = { x: head.left - box.left + head.width * 0.03, y: head.top - box.top + head.height * 0.31 }
+    // It keeps to the air in front of the chameleon, comes closer to the pointer, and rests on the nose when left alone.
+    const chased = goal && goal.y < eye.y + head.height * 0.6
+    const resting = !chased && clock % ROUND > REST
+    const idle = { x: nose.x - head.width * (0.3 + Math.sin(clock * 0.6) * 0.16), y: nose.y - head.height * (0.1 + Math.sin(clock * 1.1) * 0.3) }
+    const to = resting ? nose : chased ? { x: Math.min(goal.x, nose.x - 30), y: goal.y } : idle
+    const shake = resting ? 0 : 9
+    const x = at.x + (to.x + Math.sin(clock * 8) * shake - at.x) * Math.min(1, dt * 3.4)
+    at.y += (to.y + Math.cos(clock * 10) * shake - at.y) * Math.min(1, dt * 4)
+    if (resting) at.face = 1
+    else if (Math.abs(x - at.x) > 0.7) at.face = x > at.x ? 1 : -1
     at.x = x
     fly.style.transform = `translate(${at.x}px, ${at.y}px) scaleX(${at.face})`
 
-    if (Math.floor(last / EVERY) !== Math.floor(clock / EVERY)) { strike = STRIKE; dodge = 74 }
-    strike = Math.max(0, strike - dt)
-    if (strike === 0) dodge = 0
-    const reach = Math.sin(strike / STRIKE * Math.PI) * 0.86 // never all the way
-    const dx = at.x - mouth.x
-    const dy = at.y + dodge - mouth.y
-    tongue.style.width = `${Math.hypot(dx, dy) * reach}px`
-    tongue.style.transform = `translate(${mouth.x}px, ${mouth.y}px) rotate(${Math.atan2(dy, dx)}rad)`
+    const away = { x: at.x - eye.x, y: at.y - eye.y }
+    const far = Math.max(Math.hypot(away.x, away.y), head.width * 0.12)
+    chameleon?.draw(clock, dt, { x: away.x / far, y: away.y / far })
   }
   requestAnimationFrame(frame)
-  return () => { running = false }
+  return () => { running = false; chameleon?.sleep() }
 }
 
 /** Posters show the real game: the one under the pointer, or each in its turn. */

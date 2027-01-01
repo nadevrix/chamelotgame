@@ -1,10 +1,11 @@
 // What the player is wearing. Each piece is the id of a texture on the wall, a picture of their own, or nothing.
-import { PIECES, TEXTURES, wall } from './catalog.js'
+import { PIECES, PREMIUM, TEXTURES, wall } from './catalog.js'
 
 const KEY = 'outfit'
 const SIZE = 128
 const FIRST = { head: 'face-sly', hair: 'hair-ringlets', shirt: 'tartan', trousers: 'denim', shoes: 'raincoat', hat: 'leopard' }
 const pictures = new Map()
+let trial = null // a texture for sale that the player is trying on. It is never kept.
 let outfit = read()
 
 function read() {
@@ -15,9 +16,18 @@ function read() {
   }
 }
 
-export const wearing = (piece) => outfit[piece] ?? null
+export const wearing = (piece) => (trial?.piece === piece ? trial.id : outfit[piece]) ?? null
+
+/** Puts on a texture that is for sale, only to see it. Without one, takes it off. */
+export function tryOn(texture = null) {
+  if (trial?.id === texture?.id) return
+  trial = texture
+  dispatchEvent(new Event('outfit'))
+}
+export const trying = () => trial
 
 export function put(changes) {
+  if (trial && trial.piece in changes) trial = null
   outfit = { ...outfit, ...changes }
   localStorage.setItem(KEY, JSON.stringify(outfit))
   dispatchEvent(new Event('outfit'))
@@ -30,9 +40,17 @@ export function pictureOf(piece) {
   return worn.startsWith('data:') ? worn : TEXTURES.find((x) => x.id === worn)?.url ?? null
 }
 
+/** A file exactly as it is. What is for sale has to match the contract's copy byte for byte. */
+async function asData(url) {
+  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+  return `data:image/webp;base64,${btoa(String.fromCharCode(...bytes))}`
+}
+
 /** Any picture, cut to a square and made small enough to travel. */
 export async function toSquare(url) {
   if (pictures.has(url)) return pictures.get(url)
+  const sold = PREMIUM.find((texture) => texture.url === url)
+  if (sold) { pictures.set(url, await asData(sold.small)); return pictures.get(url) }
   const image = new Image()
   image.src = url
   await image.decode()

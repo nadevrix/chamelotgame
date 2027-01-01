@@ -6,7 +6,7 @@ import { current, enterAsGuest, enterWithPasskey, enterWithWallet, leave, wallet
 import { say, t } from './text.js'
 
 const FEE = 0.05
-export const usd = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+export const usd = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
 // Freighter changed its name in 2026. Most people still look for the old one.
 const NAMES = { Varial: 'Freighter (Varial)', Freighter: 'Freighter (Varial)' }
 const short = (address) => `${address.slice(0, 4)}…${address.slice(-4)}`
@@ -121,13 +121,23 @@ function account() {
   })
 }
 
-/** Shows what is for sale and who gets paid. Resolves to true only once the sale is done. */
-export async function askToBuy(game, code) {
-  if (!current() && !await askToEnter(t().enterToBuy)) return false
+/** Shows an upgrade of a game and who gets paid. Resolves to true only once the sale is done. */
+export const askToBuy = (game, code) => till({
+  game: game.name, item: game.items[code], why: t().enterToBuy, promise: t().buyFree,
+  toCreator: 1 - FEE, buy: () => bank.buy(game, code),
+})
+
+/** The same for a texture of ours, which pays only the arcade. */
+export const askToBuyTexture = (texture) => till({
+  game: t().pieces[texture.piece], item: { ...texture, once: true }, why: t().enterForTexture, promise: t().everyGame,
+  toCreator: 0, buy: () => bank.buyTexture(texture),
+})
+
+async function till({ game, item, why, promise, toCreator, buy }) {
+  if (!current() && !await askToEnter(why)) return false
   const words = t()
-  const item = game.items[code]
   return sheet('till', (close, dialog) => {
-    const note = h('p.note', { text: words.buyFree, role: 'status' })
+    const note = h('p.note', { text: promise, role: 'status' })
     const pay = h('button.scale', { text: `${words.buyYes} ${usd(item.price)} USDC`, disabled: true })
     // The player may be hammering the jump key when this opens: no button has the focus, and paying needs a fresh press.
     setTimeout(() => { pay.disabled = false }, 700)
@@ -138,7 +148,7 @@ export async function askToBuy(game, code) {
       no.disabled = true
       const ok = await busy(pay, note, current().kind === 'wallet' ? words.askWallet : words.buying, async () => {
         if ((await bank.balance() ?? 0) < item.price) await bank.topUp()
-        hash = await bank.buy(game, code)
+        hash = await buy()
       })
       no.disabled = false
       if (!ok) return
@@ -146,12 +156,14 @@ export async function askToBuy(game, code) {
       note.replaceChildren(words.paid, ' ', h('a', { href: onChain(hash), target: '_blank', rel: 'noopener', text: words.proof }))
       row.replaceChildren(h('button.scale', { text: words.goOn, onclick: () => close(true) }))
     }
+    const line = (name, amount) => [h('dt', { text: name }), h('dd', { text: amount })]
     return [
-      h('small', { text: game.name }), h('h2', { tabIndex: -1, autofocus: true, text: say(item.name) }), h('p', { text: item.once ? words.buyOnce : words.buyAgain }),
+      item.url ? h('i.cut', { style: `background-image:url("${item.url}")` }) : '',
+      h('small', { text: game }), h('h2', { tabIndex: -1, autofocus: true, text: say(item.name) }), h('p', { text: item.once ? words.buyOnce : words.buyAgain }),
       h('dl', {},
-        h('dt', { text: words.from }), h('dd', { text: short(current().address) }),
-        h('dt', { text: words.creator }), h('dd', { text: usd(item.price * (1 - FEE)) }),
-        h('dt', { text: words.arcade }), h('dd', { text: usd(item.price * FEE) })),
+        ...line(words.from, short(current().address)),
+        ...(toCreator ? line(words.creator, usd(item.price * toCreator)) : []),
+        ...line(words.arcade, usd(item.price * (1 - toCreator)))),
       note, row,
     ]
   })

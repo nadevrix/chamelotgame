@@ -15,7 +15,8 @@
  *   square.player                    { id, name }, or null for a guest
  *   square.lang                      'en' or 'es', the language the player chose
  *   square.owned('pickaxe')          how many of an item the player has
- *   square.price('pickaxe')          what to write on the price tag, like '0.30 USDC'
+ *   square.sells({ 'pickaxe': 2 })   what your game sells and for how much, in USDC
+ *   square.price('pickaxe')          what to write on the price tag, like '2.00 USDC'
  *   await square.buy('pickaxe')      opens the arcade's own window; true once it is paid
  *
  * The game runs in a closed frame. It never sees a wallet, a key or a balance.
@@ -31,6 +32,7 @@
   const waiting = new Map()
   let owned = {}
   let prices = {}
+  const asked = {}
   let calls = 0
 
   function canvas(size) {
@@ -164,10 +166,25 @@
       return owned[item] || 0
     },
 
-    /** The price to show next to an item, set by whoever made the game. */
-    price: function (item) {
-      return prices[item] || (window.parent === window ? 'free here' : '')
+    /**
+     * Your upgrades and their prices: { 'Golden pickaxe': 2, 'Air tank': { price: 0.1, once: false } }.
+     * The arcade reads this when you upload the game and registers it in the contract. After that, the
+     * price in the contract is the one that counts.
+     */
+    sells: function (items) {
+      const list = Object.keys(items).map(function (name) {
+        const deal = typeof items[name] === 'number' ? { price: items[name] } : items[name]
+        asked[name] = Number(deal.price).toFixed(2) + ' USDC'
+        return { name: name, price: Number(deal.price), once: deal.once !== false }
+      })
+      tell('sells', { items: list })
     },
+
+    /** The price to show next to an item. */
+    price: function (item) {
+      return prices[item] || asked[item] || ''
+    },
+
     buy: function (item) {
       if (!arcade) {
         owned[item] = (owned[item] || 0) + 1

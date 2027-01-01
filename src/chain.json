@@ -41,5 +41,15 @@
       },
       "id": 5
     }
+  },
+  "textures": {
+    "gold-mask": 13,
+    "fire-hair": 14,
+    "galaxy": 15,
+    "stained-glass": 16,
+    "koi-silk": 17,
+    "molten-gold": 18,
+    "peacock": 19,
+    "butterfly": 20
   }
 }

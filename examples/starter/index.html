@@ -17,7 +17,8 @@
       const square = await Square.ready()
       const canvas = document.querySelector('canvas')
       const g = canvas.getContext('2d')
-      const MAGNET = 'Coin magnet' // the same name you give it when you send the game in
+      const MAGNET = 'Coin magnet'
+      square.sells({ [MAGNET]: 0.25 }) // what it sells and the price, in USDC
       let x = 0.5, coins = [], score = 0, last = performance.now(), asking = false
 
       square.onSkin(() => {}) // we draw every frame anyway, so there is nothing to refresh

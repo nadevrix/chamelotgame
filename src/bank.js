@@ -1,6 +1,7 @@
 // Balance, purchases and saved clothes of the current player. Every one of them lives on Stellar.
 import chain from './chain.json'
-import { PIECES } from './catalog.js'
+import { PIECES, PREMIUM } from './catalog.js'
+import { NAME } from './name.js'
 import { current, signer } from './session.js'
 import { pictureOf, put, toSquare, wearing } from './wardrobe.js'
 
@@ -46,6 +47,26 @@ export const bank = {
     const owned = read(`owned-${game.id}`) ?? {}
     write(`owned-${game.id}`, { ...owned, [code]: (owned[code] ?? 0) + 1 })
     write('receipts', [{ hash, game: game.name, item: game.items[code].name, when: Date.now() }, ...(read('receipts') ?? [])].slice(0, 20))
+    dispatchEvent(new Event('money'))
+    return hash
+  },
+
+  /** Textures the player has bought, by id. */
+  async textures() {
+    if (!current()) return {}
+    const known = read('textures') ?? {}
+    const { owned } = await network()
+    const counts = await Promise.all(PREMIUM.map(async ({ id }) => [id, known[id] || Number(await owned(current().address, chain.textures[id])) > 0]))
+    const all = Object.fromEntries(counts.filter(([, has]) => has))
+    write('textures', all)
+    return all
+  },
+
+  async buyTexture(texture) {
+    const { buy } = await network()
+    const hash = await buy(current().address, await signer(), chain.textures[texture.id])
+    write('textures', { ...read('textures'), [texture.id]: true })
+    write('receipts', [{ hash, game: NAME, item: texture.name, when: Date.now() }, ...(read('receipts') ?? [])].slice(0, 20))
     dispatchEvent(new Event('money'))
     return hash
   },

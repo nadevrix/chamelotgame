@@ -1,21 +1,20 @@
-// The wardrobe: you on top, you inside a real game below, and the wall of textures beside them.
+// The wardrobe: you inside the real game that you choose, and the textures beside it.
 import { bank } from '../bank.js'
 import { GAMES, PIECES, wall } from '../catalog.js'
 import { h } from '../dom.js'
 import { gameFrame } from '../frame.js'
-import { mirror } from '../mirror.js'
 import { paint } from '../paint.js'
-import { askToEnter } from '../purse.js'
+import { askToBuyTexture, askToEnter, usd } from '../purse.js'
 import { current } from '../session.js'
+import { moreGames } from '../shelf.js'
 import { say, t } from '../text.js'
-import { pictureOf, put, surprise, toSquare, undress, wearing } from '../wardrobe.js'
+import { pictureOf, put, surprise, toSquare, trying, tryOn, undress, wearing } from '../wardrobe.js'
 
-const STAY = 5200 // how long each game stays on show
 let piece = 'shirt'
+let shown = GAMES[0].id // the game in the viewer
 
 export function dressPage(page) {
   const words = t()
-  const glass = h('div.glass')
   const rack = h('div.rack', { role: 'tablist' })
   const hooks = h('div.wall')
   const file = h('input', { type: 'file', accept: 'image/*', hidden: true })
@@ -33,6 +32,7 @@ export function dressPage(page) {
   const keep = h('button.scale', { text: words.keep })
   keep.onclick = async () => {
     if (!current() && !await askToEnter()) return
+    if (trying() && !await buyIt()) tryOn()
     keep.disabled = true
     kept.textContent = words.keeping
     try {
@@ -44,11 +44,21 @@ export function dressPage(page) {
     }
     keep.disabled = false
   }
-  const show = showcase()
+  let bought = {}
+  const offer = h('div.offer', { role: 'status' })
+  const learn = async () => { bought = await bank.textures().catch(() => bought); draw() }
+  /** Buys what the player is trying on, and then it stays on. */
+  async function buyIt() {
+    const texture = trying()
+    if (!await askToBuyTexture(texture)) return false
+    bought = { ...bought, [texture.id]: true }
+    put({ [texture.piece]: texture.id })
+    return true
+  }
+  const show = showcase(offer)
   page.append(h('section.dress', {},
     h('header.head', {}, h('h1', { text: words.wardrobe }), h('p', { text: words.wardrobeLead })),
     h('div.you', {},
-      h('figure.mirror', {}, glass, h('figcaption', { text: words.drag })),
       show.element),
     h('div.closet', {}, rack, hooks,
       h('div.tools', {},
@@ -72,68 +82,92 @@ export function dressPage(page) {
       'aria-pressed': String(worn === texture.id), title: say(texture.name),
       style: `background-image:url("${texture.url}")`, onclick: () => put({ [piece]: texture.id }),
     }, h('span.name', { text: say(texture.name) }))
-    const { own, also } = wall(piece)
-    hooks.replaceChildren(plain, ...own.map(hang), h('p.also', { text: words.others }), ...also.map(hang))
+    const { own, also, sold } = wall(piece)
+    const sell = (texture) => h('button.cloth.premium', {
+      'aria-pressed': String(worn === texture.id), style: `background-image:url("${texture.url}")`,
+      onclick: () => (bought[texture.id] ? put({ [piece]: texture.id }) : tryOn(texture)),
+    }, h('span.name', { text: say(texture.name) }), h('b', { text: bought[texture.id] ? words.yours : `${usd(texture.price)} USDC` }))
+    hooks.replaceChildren(
+      h('p.also', {}, h('strong', { text: words.premium }), words.premiumLead), ...sold.map(sell),
+      h('p.also', {}, h('strong', { text: words.free })), plain, ...own.map(hang), ...also.map(hang))
+    const on = trying()
+    offer.hidden = !on
+    if (on) offer.replaceChildren(h('p', {}, `${words.tryingOn} `, h('strong', { text: say(on.name) })),
+      h('button.scale', { text: `${words.buyFor} ${usd(on.price)} USDC`, onclick: buyIt }), h('button.bark', { text: words.takeOff, onclick: () => tryOn() }))
   }
   draw()
+  learn()
   addEventListener('outfit', draw)
-  const closeMirror = mirror(glass)
+  addEventListener('player', learn)
   return () => {
     removeEventListener('outfit', draw)
-    closeMirror()
+    removeEventListener('player', learn)
+    tryOn()
     show.close()
   }
 }
 
-/** One game after another, each of them really running. The next one loads before the last one leaves. */
-function showcase() {
+/** One real game at a time, the one the player chooses. The next one loads before the last one leaves. */
+function showcase(offer) {
   const words = t()
   const stage = h('div.stage')
   const name = h('strong')
   const engine = h('span.engine')
-  const dots = h('div.dots')
+  const row = h('div.picks')
+  const search = h('input', { type: 'search', placeholder: words.findGame, 'aria-label': words.findGame, oninput: () => list() })
+  let games = GAMES
   let now = null
-  let timer = 0
-  let index = -1
+  let waiting = null
+  let closed = false
 
-  function go(to) {
-    clearTimeout(timer)
-    index = (to + GAMES.length) % GAMES.length
-    const game = GAMES[index]
-    const mine = index
+  function open(game) {
+    shown = game.id
     let drawn = false
     const next = gameFrame(game, { fitting: true, onDrawn: () => {
       if (drawn) return
       drawn = true
-      setTimeout(() => arrive(next, game, mine), 260)
+      setTimeout(() => arrive(next), 260)
     } })
     next.frame.tabIndex = -1
     waiting?.close()
     waiting = next
     stage.append(next.frame)
+    name.textContent = game.name
+    engine.textContent = game.engine ? say(game.engine) : ''
+    list()
   }
-  let waiting = null
 
-  function arrive(next, game, mine) {
+  function arrive(next) {
     if (waiting !== next) return
     waiting = null
     next.frame.classList.add('on')
     const last = now
     now = next
     setTimeout(() => last?.close(), 320)
-    name.textContent = game.name
-    engine.textContent = say(game.engine)
-    dots.replaceChildren(...GAMES.map((g, i) => h('button', { 'aria-label': g.name, 'aria-current': String(i === mine), onclick: () => go(i) })))
-    timer = setTimeout(() => go(mine + 1), STAY)
   }
-  go(0)
+
+  const step = (by) => open(games[(games.findIndex((game) => game.id === shown) + by + games.length) % games.length])
+
+  function list() {
+    const wanted = search.value.trim().toLowerCase()
+    const found = games.filter((game) => game.name.toLowerCase().includes(wanted))
+    row.replaceChildren(...found.map((game) => h('button', { 'aria-pressed': String(game.id === shown), onclick: () => open(game) },
+      GAMES.includes(game) ? h('img', { src: `/art/poster-${game.id}.webp`, alt: '' }) : h('i'), h('span', { text: game.name }))))
+    if (!found.length) row.append(h('p', { text: words.noGame }))
+  }
+
+  open(games.find((game) => game.id === shown) ?? games[0])
+  moreGames().then((more) => { if (!closed) { games = [...GAMES, ...more]; list() } })
 
   return {
     element: h('figure.ingame', {},
       h('figcaption', {}, h('span', {}, `${words.inGame} `, name), engine),
-      stage, h('div.under', {}, h('small', { text: words.live }), dots)),
+      h('div.view', {}, stage,
+        h('button.turn.back', { 'aria-label': words.lastGame, onclick: () => step(-1), text: '‹' }),
+        h('button.turn', { 'aria-label': words.nextGame, onclick: () => step(1), text: '›' }), offer),
+      search, row),
     close() {
-      clearTimeout(timer)
+      closed = true
       waiting?.close()
       now?.close()
     },

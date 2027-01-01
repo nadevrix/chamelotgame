@@ -3,12 +3,12 @@ import { bank } from '../bank.js'
 import { GAMES } from '../catalog.js'
 import { h } from '../dom.js'
 import { hang } from '../hang.js'
+import { CODE } from '../name.js'
 import { askToBuy, contractLink, usd } from '../purse.js'
 import { liveScene, playPosters, rise } from '../scene.js'
 import { moreGames } from '../shelf.js'
 import { say, t } from '../text.js'
 
-const CODE = 'https://github.com/nadevrix/chamelotgame'
 const LOOKS = ['', '-hibiscus', '-circuit', '-studs']
 const SWATCHES = ['tartan', 'hibiscus', 'circuit', 'studs']
 const COVERS = ['knit', 'camo', 'corduroy', 'denim'].map((name) => `/textures/${name}.webp`)
@@ -73,9 +73,9 @@ export function homePage(page) {
       h('h1', {}, ...words.title.map((line) => h('span', { text: line }))),
       h('p', { text: words.lead }),
       h('div.row', {}, h('a.scale.big', { href: `#/play/${GAMES[0].id}`, text: words.playNow }), h('a.bark.big', { href: '#/dress', text: words.dressUp }))),
-    h('div.limb', { 'aria-hidden': 'true' }, h('img.leon', { src: '/art/walker.webp', alt: '' }), h('img.branch', { src: '/art/branch.webp', alt: '' })),
+    h('div.limb', { 'aria-hidden': 'true' }, h('div.leon', {}, h('img', { src: '/art/walker.webp', alt: '' })), h('img.branch', { src: '/art/branch.webp', alt: '' })),
     h('div.posters', {}, ...posters),
-    h('i.lick', { 'aria-hidden': 'true' }), h('img.fly', { src: '/art/fly.webp', alt: '', 'aria-hidden': 'true' }),
+    h('img.fly', { src: '/art/fly.webp', alt: '', 'aria-hidden': 'true' }),
     h('img.leaves.left', { src: '/art/leaves-left.webp', alt: '' }), h('img.leaves.right', { src: '/art/leaves-right.webp', alt: '' }))
 
   const [same, stopSame] = sameInAll(words)

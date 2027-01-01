@@ -10,9 +10,10 @@
 
 ## What it does
 
-- **Players** pick a texture for each of seven pieces (head, hair, shirt, trousers, shoes, hat, extra), use a photo, or paint their own. The wardrobe shows them inside the real games while they dress.
+- **Players** pick a texture for each of seven pieces (head, hair, shirt, trousers, shoes, hat, extra), use a photo, or paint their own. The wardrobe shows them inside any real game they choose.
 - **Games** ask the arcade what the player is wearing and draw it their own way. One wraps the pictures around a 3D body, one turns them into pixels, one stitches them into a ball, one cuts them out of paper, and one types them.
-- **Creators** upload a ZIP, put a price on things that save time, and are paid in USDC at the moment of each sale. Every game has to be free to finish.
+- **Creators** upload a ZIP, decide the price of the upgrades inside their game, and are paid in USDC at the moment of each sale. Every game has to be free to finish.
+- **The arcade** earns in two ways: 5% of every upgrade, and its own premium textures. Players can try a premium texture on, inside the real games, before paying for it.
 
 ## Who it is for
 
@@ -40,6 +41,7 @@ Open http://localhost:5200. It uses the same contract on the Stellar test networ
 | `npm test` | Tests for the store, the uploads and the rules every game must follow |
 | `npm run contract:test` | The contract's tests (Rust) |
 | `tools/deploy.sh <site>` | Puts your own copy of the contract on the test network and stocks it (Stellar CLI 30) |
+| `tools/textures.sh` | Puts the premium textures up for sale |
 | `tools/review.sh <game>` | Approves a game that someone sent in |
 
 ## What runs on Stellar
@@ -74,14 +76,16 @@ Everything about money, ownership and clothes is in one Soroban contract, [`cont
     hero.hat.visible = square.has('hat')
   })
 
-  sign.text = square.price('Golden pickaxe')     // '0.30 USDC'
+  // You decide what you sell and the price. The arcade reads this when you upload the game.
+  square.sells({ 'Golden pickaxe': 2, 'Air tank': { price: 0.1, once: false } })
+  sign.text = square.price('Golden pickaxe')     // '2.00 USDC'
   if (await square.buy('Golden pickaxe')) digTwiceAsFast()
 </script>
 ```
 
 Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square picture can be a texture, a sprite, a colour or a letter, so a text game can dress you too.
 
-[`public/square.js`](public/square.js) is the whole API and has no dependencies. [`examples/starter`](examples/starter/index.html) is a complete small game in one file: zip it and drop it in [For creators](https://chamelotgame.pages.dev/#/create). Opened on its own, outside the arcade, any game still works with sample clothes.
+[`public/square.js`](public/square.js) is the whole SDK: one file, no dependencies, any engine. [`examples/starter`](examples/starter/index.html) is a complete small game in one file: zip it and drop it in [For creators](https://chamelotgame.pages.dev/#/create). Opened on its own, outside the arcade, any game still works with sample clothes.
 
 **Games are not trusted.** Each one runs in a frame with no origin of its own. It cannot read the page, its storage or a wallet. All it can do is ask, and only the arcade's own window can take a payment.
 
@@ -93,7 +97,7 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 - Smart Account Kit has not been audited, and neither has our contract.
 - Passkeys were tested with a simulated fingerprint reader in Chromium. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
 - The five games were made by us, and so was "Starter: catch the coins": it is the example game, sent in through the upload page to prove that the path works. No outside creator has used it yet.
-- Textures are all free today. The contract can already sell them (`list_texture`, with tests), but the site does not. Whoever lists a picture first owns it, so before opening that door it needs a way to prove who made it.
+- Premium textures are sold only by the arcade. The contract lets anyone list one (`list_texture`), but whoever lists a picture first owns it, so before opening that door it needs a way to prove who made it. The contract refuses to save a premium texture that was not bought; a changed copy of the picture counts as the player's own.
 - Reviewing a game is done by a person with a command. There are no refunds and no ratings.
 - Being over 18 is asked, not verified.
 
@@ -102,7 +106,7 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 | Folder | What is inside |
 |---|---|
 | `contract/` | The Soroban contract and its tests |
-| `public/square.js` | The API that games use |
+| `public/square.js` | The SDK that games use |
 | `src/` | The store, the wardrobe and the talk with Stellar. Plain JavaScript, no framework |
 | `games/` | Rooftops (three.js), Dig (Phaser), Roll (Babylon.js), Hats (KAPLAY) and Monday (no engine) |
 | `functions/` | Two small Cloudflare functions that receive and serve uploaded games |
