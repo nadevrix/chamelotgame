@@ -230,9 +230,9 @@ dialog.doors { width: min(31rem, calc(100vw - 1.5rem)); }
 .cloth.premium .name { opacity: 1; right: auto; padding-inline: .6rem; }
 .premium b { position: absolute; z-index: 1; right: 9px; top: 9px; padding: .15rem .6rem; border-radius: 7px; font-size: .86rem; color: var(--ink); background: var(--sun); }
 .also strong { display: block; font: 400 1.3rem/1.2 var(--title); }
-.offer { position: absolute; z-index: 2; inset: auto .6rem .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .8rem; border-radius: 14px; line-height: 1.25; color: var(--ink); background: var(--linen); box-shadow: 0 10px 20px rgba(4, 20, 18, .5); }
+.offer { position: absolute; z-index: 2; inset: auto .6rem .6rem; display: flex; align-items: center; gap: .5rem; padding: .45rem .5rem .45rem .8rem; border-radius: 14px; font-size: .84rem; line-height: 1.25; color: var(--ink); background: var(--linen); box-shadow: 0 10px 20px rgba(4, 20, 18, .5); }
 .offer[hidden] { display: none; }
-.offer p { flex: 1 1 8rem; }
+.offer p { flex: 1; min-width: 0; }
 .offer strong { display: block; font: 400 1.15rem/1.1 var(--title); color: #24453c; }
 .cut { display: block; width: 100%; height: 9rem; margin-bottom: 1rem; border-radius: 12px; background: center / cover; box-shadow: inset 0 0 0 2px rgba(255, 245, 220, .6), 0 6px 12px rgba(70, 56, 28, .3); }
 .cloth:hover .name, .cloth:focus-visible .name, .cloth[aria-pressed='true'] .name, .plain .name { opacity: 1; }
@@ -267,7 +267,7 @@ pre { margin: 0; padding: 1.1rem 1.3rem; overflow-x: auto; border-radius: 14px; 
 .sells small { color: var(--soft); }
 .trial > :is(.scale, .bark) { justify-self: start; }
 .create pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.offer :is(.scale, .bark) { min-height: 42px; padding: .3rem .9rem; font-size: .95rem; }
+.offer :is(.scale, .bark) { min-height: 40px; padding: .3rem .8rem; font-size: .92rem; white-space: nowrap; }
 details { border-top: 2px dashed var(--stitch); padding-top: .8rem; min-width: 0; }
 details[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 summary { cursor: pointer; font-weight: 720; }

@@ -93,7 +93,7 @@ export function dressPage(page) {
     const on = trying()
     offer.hidden = !on
     if (on) offer.replaceChildren(h('p', {}, `${words.tryingOn} `, h('strong', { text: say(on.name) })),
-      h('button.scale', { text: `${words.buyFor} ${usd(on.price)} USDC`, onclick: buyIt }), h('button.bark', { text: words.takeOff, onclick: () => tryOn() }))
+      h('button.scale', { text: `${words.buyFor} ${usd(on.price)} USDC`, onclick: buyIt }), h('button.bark', { 'aria-label': words.takeOff, title: words.takeOff, text: '✕', onclick: () => tryOn() }))
   }
   draw()
   learn()
