@@ -96,7 +96,7 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 - The fees of passkey accounts are paid by a throwaway test account that lives in the browser and is filled by Friendbot. It cannot touch the player's money. On the real network that job belongs to a relayer, and we have not built one.
 - The test wallet keeps its key in the browser's storage. Fine for play money only.
 - Smart Account Kit has not been audited, and neither has our contract.
-- Passkeys were tested with a simulated fingerprint reader in Chromium. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
+- The site was tested in Chromium and Firefox. Passkeys were tested with a simulated fingerprint reader in Chromium only. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
 - The five games were made by us, and so was "Starter: catch the coins": it is the example game, sent in through the upload page to prove that the path works. No outside creator has used it yet.
 - Premium textures are sold only by the arcade. The contract lets anyone list one (`list_texture`), but whoever lists a picture first owns it, so before opening that door it needs a way to prove who made it. The contract refuses to save a premium texture that was not bought; a changed copy of the picture counts as the player's own.
 - Reviewing a game is done by a person with a command. There are no refunds and no ratings.

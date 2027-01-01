@@ -10,7 +10,7 @@ import { dressed, followOutfit } from './wardrobe.js'
 export function gameFrame(game, { fitting = false, player = null, owned = () => ({}), buy = async () => false, onDrawn, onSells } = {}) {
   const frame = h('iframe', {
     src: game.url + (fitting ? `${game.url.includes('?') ? '&' : '?'}fitting` : ''),
-    title: game.name, sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay; fullscreen; gamepad',
+    title: game.name, sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay *; fullscreen *; gamepad *',
   })
   // The address was reviewed, and only that address. A game that walks off to another page is shut.
   let loads = 0

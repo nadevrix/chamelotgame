@@ -25,6 +25,14 @@
 (function () {
   'use strict'
 
+  // Firefox throws when a closed frame looks for gamepads, and some engines stop right there.
+  const pads = navigator.getGamepads && navigator.getGamepads.bind(navigator)
+  if (pads) {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: function () {
+      try { return pads() } catch (error) { return [] }
+    } })
+  }
+
   const SIZE = 128
   const PIECES = ['head', 'hair', 'shirt', 'trousers', 'shoes', 'hat', 'extra']
   const arcade = window.parent !== window ? window.parent : null

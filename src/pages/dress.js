@@ -110,7 +110,8 @@ export function dressPage(page) {
 /** One real game at a time, the one the player chooses. The next one loads before the last one leaves. */
 function showcase(offer) {
   const words = t()
-  const stage = h('div.stage')
+  const cover = h('div.cover-up', {}, h('span')) // the poster, while the game opens
+  const stage = h('div.stage', {}, cover)
   const name = h('strong')
   const engine = h('span.engine')
   const row = h('div.picks')
@@ -126,11 +127,14 @@ function showcase(offer) {
     const next = gameFrame(game, { fitting: true, onDrawn: () => {
       if (drawn) return
       drawn = true
-      setTimeout(() => arrive(next), 260)
+      setTimeout(() => arrive(next), 120)
     } })
     next.frame.tabIndex = -1
     waiting?.close()
     waiting = next
+    cover.style.backgroundImage = `url("${GAMES.includes(game) ? `/art/poster-${game.id}.webp` : '/textures/knit.webp'}")`
+    cover.firstChild.textContent = `${words.opening} ${game.name}…`
+    cover.classList.add('on')
     stage.append(next.frame)
     name.textContent = game.name
     engine.textContent = game.engine ? say(game.engine) : ''
@@ -141,6 +145,7 @@ function showcase(offer) {
     if (waiting !== next) return
     waiting = null
     next.frame.classList.add('on')
+    cover.classList.remove('on')
     const last = now
     now = next
     setTimeout(() => last?.close(), 320)
