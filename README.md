@@ -53,11 +53,11 @@ Everything about money, ownership and clothes is in one Soroban contract, [`cont
 | An account opened with a passkey | [`CCUUSRWY…`](https://stellar.expert/explorer/testnet/contract/CCUUSRWYIHGMW4KUXXEOYVCC7WTG473WNJGAYIYJVTFHML435KXNGQUB) |
 | That account buying the pickaxe inside Dig | [`f6c00dd0…`](https://stellar.expert/explorer/testnet/tx/f6c00dd0e3cdbbe0b84a6c3e77254731f6758c4ad90d069c4ffac974e15a4f64) |
 | An outfit being saved | [`74dc5b4f…`](https://stellar.expert/explorer/testnet/tx/74dc5b4f3b3cc5820a86d7233b3577c9cf2c91f437f6b679e95d124d7c5f6b20) |
-| A game sent in from a ZIP | [`c2ab4c53…`](https://stellar.expert/explorer/testnet/tx/c2ab4c5317aa6a5da426f224c538ed7fd712109c5c1d8207ece7af59028a06ec) |
+| A game sent in from a ZIP | [`59052b18…`](https://stellar.expert/explorer/testnet/tx/59052b18a6542d1f2bc21416aac9c7fe66582e0d97ab944973d8d7794ee14452) |
 
 - `buy` pays the creator and the arcade in the same step. The contract never holds anyone's money, so there is nothing to withdraw and nothing to lose.
 - `skin_of` returns what an address is wearing as pictures, not links. Any game or website can read it without asking us, and it still works if this website disappears.
-- `add_game` is open to anyone. A game appears in the store only after `review_game`, once someone has seen that it dresses the player and is free to finish.
+- `add_game` is open to anyone. A game appears in the store only after `review_game`, once someone has seen that it dresses the player and is free to finish. Uploaded games live at an address made from their own files, so a game cannot change after its review.
 - **Three ways in.** A passkey opens a smart account (OpenZeppelin's contract, through Smart Account Kit) whose key never leaves the device. Freighter, LOBSTR, xBull and Albedo connect through Stellar Wallets Kit. And there is a plain test account for devices with neither.
 - Test USDC is not invented here: it is bought with Friendbot's XLM on Stellar's own exchange.
 
@@ -93,7 +93,7 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 - Smart Account Kit has not been audited, and neither has our contract.
 - Passkeys were tested with a simulated fingerprint reader in Chromium. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
 - The five games were made by us, and so was the game under "From other creators": it is the starter, sent in through the upload page to prove that the path works. No outside creator has used it yet.
-- Textures are all free today. The contract can already sell them (`list_texture`, with tests), but the site does not.
+- Textures are all free today. The contract can already sell them (`list_texture`, with tests), but the site does not. Whoever lists a picture first owns it, so before opening that door it needs a way to prove who made it.
 - Reviewing a game is done by a person with a command. There are no refunds and no ratings.
 - Being over 18 is asked, not verified.
 

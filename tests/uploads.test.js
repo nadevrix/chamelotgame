@@ -20,6 +20,7 @@ test('files come out of a pack as they went in', () => {
 
 test('an uploaded game is served, and never with access to the store', async () => {
   const { url } = await (await upload(pack({ 'index.html': bytes('<p>hi</p>'), 'a.js': bytes('1') }))).json()
+  assert.match(url, /^\/u\/[0-9a-f]{64}\/$/)
   const page = await visit(url)
   assert.equal(await page.text(), '<p>hi</p>')
   const policy = page.headers.get('Content-Security-Policy')

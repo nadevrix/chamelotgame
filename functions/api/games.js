@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: 'not a game' }, { status: 400 })
   }
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', body))
-  const id = [...hash.slice(0, 10)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const id = [...hash].map((b) => b.toString(16).padStart(2, '0')).join('')
   await env.GAMES.put(id, body)
   return Response.json({ url: `/u/${id}/` })
 }

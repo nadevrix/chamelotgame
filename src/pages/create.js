@@ -15,11 +15,11 @@ const WORDS = {
     list: [['Free to finish', 'What you sell only saves time.'], ['Dresses the player', 'In your own style. In a chess game they can simply sit at the table.'], ['Has a fitting room', 'When square.fitting is true, show only the character.']],
     add: 'Ask what they are wearing', seven: 'A character is seven flat pictures. Use them as textures, sprites, colours or letters.',
     sells: 'Sell a shortcut', sellsLead: 'Put it in your world with its price. When the player touches it, we ask them and take the payment. Your game hears yes or no.', starter: 'Download the starter game',
-    one: '1. Try it', drop: 'Drop your ZIP here, or choose it', dropLead: 'With index.html inside. Up to 20 MB.', link: 'or paste a link', go: 'Open',
+    one: '1. Try it', drop: 'Drop your ZIP here, or choose it', dropLead: 'With index.html inside. Up to 20 MB.', link: 'or just test a link', go: 'Open',
     checks: ['It said hello', 'It drew the outfit', 'It changed clothes when asked'], wait: 'Opening it…', good: 'It passes.',
     noIndex: 'There is no index.html in that ZIP.', big: 'That ZIP is bigger than 20 MB.', bad: 'That did not open.',
     two: '2. Put your prices', name: 'Name of the game', item: 'What you sell', price: 'USDC', once: 'Keeps it', more: 'Add another', same: 'Use the same names in square.buy().',
-    three: '3. Send it in', send: 'Send my game', first: 'Try your game first.', signing: 'Registering it on Stellar…', step: (n, of) => `Setting price ${n} of ${of}…`,
+    three: '3. Send it in', send: 'Send my game', first: 'First try your ZIP and give it a name. Only ZIPs can be sent in, so nobody can change a game after its review.', signing: 'Registering it on Stellar…', step: (n, of) => `Setting price ${n} of ${of}…`,
     sent: (n) => `It is game number ${n}. It will show up here as soon as we approve it.`, fail: 'That did not work. Try again.', proof: 'See it on Stellar', enter: 'You need an account, so the sales reach you.',
   },
   es: {
@@ -27,11 +27,11 @@ const WORDS = {
     list: [['Se termina gratis', 'Lo que vendes solo ahorra tiempo.'], ['Viste al jugador', 'A tu manera. En un ajedrez basta con sentarlo a la mesa.'], ['Tiene probador', 'Cuando square.fitting es verdadero, muestra solo al personaje.']],
     add: 'Pregunta qué lleva puesto', seven: 'Un personaje son siete imágenes planas. Úsalas como texturas, dibujos, colores o letras.',
     sells: 'Vende un atajo', sellsLead: 'Ponlo en tu mundo con su precio. Cuando el jugador lo toca, nosotros le preguntamos y cobramos. Tu juego recibe un sí o un no.', starter: 'Descargar el juego de ejemplo',
-    one: '1. Pruébalo', drop: 'Suelta tu ZIP aquí, o elígelo', dropLead: 'Con index.html adentro. Hasta 20 MB.', link: 'o pega un enlace', go: 'Abrir',
+    one: '1. Pruébalo', drop: 'Suelta tu ZIP aquí, o elígelo', dropLead: 'Con index.html adentro. Hasta 20 MB.', link: 'o solo prueba un enlace', go: 'Abrir',
     checks: ['Saludó', 'Dibujó la ropa', 'Se cambió cuando se lo pedimos'], wait: 'Abriéndolo…', good: 'Cumple.',
     noIndex: 'En ese ZIP no hay un index.html.', big: 'Ese ZIP pasa de 20 MB.', bad: 'No se pudo abrir.',
     two: '2. Pon tus precios', name: 'Nombre del juego', item: 'Qué vendes', price: 'USDC', once: 'Se lo queda', more: 'Agregar otro', same: 'Usa los mismos nombres en square.buy().',
-    three: '3. Envíalo', send: 'Enviar mi juego', first: 'Primero prueba tu juego.', signing: 'Registrándolo en Stellar…', step: (n, of) => `Poniendo el precio ${n} de ${of}…`,
+    three: '3. Envíalo', send: 'Enviar mi juego', first: 'Primero prueba tu ZIP y ponle nombre. Solo se envían ZIP, así nadie cambia un juego después de la revisión.', signing: 'Registrándolo en Stellar…', step: (n, of) => `Poniendo el precio ${n} de ${of}…`,
     sent: (n) => `Es el juego número ${n}. Aparecerá aquí apenas lo aprobemos.`, fail: 'No funcionó. Prueba otra vez.', proof: 'Verlo en Stellar', enter: 'Necesitas una cuenta para que te lleguen las ventas.',
   },
 }
@@ -75,7 +75,7 @@ export function createPage(page) {
       if (drawings === 1) return open.frame.contentWindow.postMessage({ square: 1, type: 'skin', skin: await dressed() }, '*') // as the wardrobe would
       marks[2].classList.add('yes')
       result.textContent = words.good
-      passed = new URL(url, here).href
+      if (url.startsWith('/u/')) passed = new URL(url, here).href
     } })
     open.frame.classList.add('on')
     stage.replaceChildren(open.frame)

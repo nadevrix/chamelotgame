@@ -116,7 +116,9 @@ export async function askToBuy(game, code) {
   const item = game.items[code]
   return sheet('till', (close, dialog) => {
     const note = h('p.note', { text: words.buyFree, role: 'status' })
-    const pay = h('button.scale', { text: `${words.buyYes} ${usd(item.price)} USDC` })
+    const pay = h('button.scale', { text: `${words.buyYes} ${usd(item.price)} USDC`, disabled: true })
+    // The player may be hammering the jump key when this opens: no button has the focus, and paying needs a fresh press.
+    setTimeout(() => { pay.disabled = false }, 700)
     const no = h('button.bark', { text: words.cancel, onclick: () => close(false) })
     const row = h('div.row', {}, pay, no)
     pay.onclick = async () => {
@@ -133,7 +135,7 @@ export async function askToBuy(game, code) {
       row.replaceChildren(h('button.scale', { text: words.goOn, onclick: () => close(true) }))
     }
     return [
-      h('small', { text: game.name }), h('h2', { text: say(item.name) }), h('p', { text: item.once ? words.buyOnce : words.buyAgain }),
+      h('small', { text: game.name }), h('h2', { tabIndex: -1, autofocus: true, text: say(item.name) }), h('p', { text: item.once ? words.buyOnce : words.buyAgain }),
       h('dl', {},
         h('dt', { text: words.creator }), h('dd', { text: usd(item.price * (1 - FEE)) }),
         h('dt', { text: words.arcade }), h('dd', { text: usd(item.price * FEE) })),

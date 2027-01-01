@@ -12,6 +12,7 @@ export function gameFrame(game, { fitting = false, player = null, owned = () => 
     src: game.url + (fitting ? `${game.url.includes('?') ? '&' : '?'}fitting` : ''),
     title: game.name, sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay; fullscreen; gamepad',
   })
+  let quietUntil = 0
   const tell = (type, data) => frame.contentWindow?.postMessage({ square: 1, type, ...data }, '*')
 
   async function listen(event) {
@@ -23,7 +24,9 @@ export function gameFrame(game, { fitting = false, player = null, owned = () => 
     }
     if (type === 'worn') onDrawn?.()
     if (type === 'buy') {
-      const ok = !fitting && Object.hasOwn(game.items ?? {}, item) && await buy(item)
+      const may = !fitting && Object.hasOwn(game.items ?? {}, item) && Date.now() > quietUntil
+      const ok = may && await buy(item)
+      if (may && !ok) quietUntil = Date.now() + 2000 // a no is a no: a game cannot ask again right away
       tell('bought', { call, ok: !!ok, owned: await owned() })
     }
   }
