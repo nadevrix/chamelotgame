@@ -15,6 +15,10 @@ const chrome = spawn(browser, [
   '--mute-audio', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader', 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
+// If this is cut short, the browser must not stay behind.
+process.on('exit', () => chrome.kill())
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1))
+
 const address = await new Promise((done, fail) => {
   let said = ''
   chrome.stderr.on('data', (data) => { said += data; const found = said.match(/ws:\/\/\S+/); if (found) done(found[0]) })

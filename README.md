@@ -55,6 +55,7 @@ Everything about money, ownership and clothes is in one Soroban contract, [`cont
 | An account opened with a passkey | [`CCUUSRWY…`](https://stellar.expert/explorer/testnet/contract/CCUUSRWYIHGMW4KUXXEOYVCC7WTG473WNJGAYIYJVTFHML435KXNGQUB) |
 | That account buying the pickaxe inside Dig | [`f6c00dd0…`](https://stellar.expert/explorer/testnet/tx/f6c00dd0e3cdbbe0b84a6c3e77254731f6758c4ad90d069c4ffac974e15a4f64) |
 | An outfit being saved | [`74dc5b4f…`](https://stellar.expert/explorer/testnet/tx/74dc5b4f3b3cc5820a86d7233b3577c9cf2c91f437f6b679e95d124d7c5f6b20) |
+| Buying a premium texture | [`c810cecf…`](https://stellar.expert/explorer/testnet/tx/c810cecf09032bccb40d6287e42b9f533b1a0690bb006a641da4e2a4a8469203) |
 | A game sent in from a ZIP | [`59052b18…`](https://stellar.expert/explorer/testnet/tx/59052b18a6542d1f2bc21416aac9c7fe66582e0d97ab944973d8d7794ee14452) |
 
 - `buy` pays the creator and the arcade in the same step. The contract never holds anyone's money, so there is nothing to withdraw and nothing to lose.
