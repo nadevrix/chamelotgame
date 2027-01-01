@@ -1,0 +1,7 @@
+name = "chamelotgame"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "GAMES"
+id = "d98af7ce82ef432d8bd567b8396c10e6"

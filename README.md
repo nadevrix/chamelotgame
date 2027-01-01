@@ -1,0 +1,111 @@
+![ChamelotGame: dress once, play everything](docs/cover.webp)
+
+# ChamelotGame
+
+**Dress once. Play everything.** An arcade of free web games where you are the same person, in the same clothes, in every one of them, no matter what each game was built with.
+
+**[Play it](https://chamelotgame.pages.dev)** · **[The contract on Stellar](https://stellar.expert/explorer/testnet/contract/CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST)** · **[Make a game for it](https://chamelotgame.pages.dev/#/create)**
+
+![The same person in five games: 3D, pixel art, a ball, paper and typed letters](docs/same-you.webp)
+
+## What it does
+
+- **Players** pick a texture for each of seven pieces (head, hair, shirt, trousers, shoes, hat, extra), use a photo, or paint their own. The wardrobe shows them inside the real games while they dress.
+- **Games** ask the arcade what the player is wearing and draw it their own way. One wraps the pictures around a 3D body, one turns them into pixels, one stitches them into a ball, one cuts them out of paper, and one types them.
+- **Creators** upload a ZIP, put a price on things that save time, and are paid in USDC at the moment of each sale. Every game has to be free to finish.
+
+## Who it is for
+
+People who play short web games and want to look like themselves, without learning anything about crypto. And people who make those games and today can only earn from ads: here they sell a pickaxe for 30 cents and keep 95% of it.
+
+## Try it in two minutes
+
+1. Open [chamelotgame.pages.dev](https://chamelotgame.pages.dev) and go to **Wardrobe**. Change something and watch the game below it change too.
+2. Open **Dig**. Next to you there is a steel pickaxe on a pedestal, at 0.30 USDC. Touch it.
+3. Choose **Use my fingerprint** (or your face, or your PIN). In about twenty seconds you have an account of your own with 5 test USDC. No seed phrase, no fees, no wallet to install. On a device without any of that, choose **This device has no fingerprint**.
+4. Pay. The window links to the payment on Stellar: 0.285 went to the creator and 0.015 to the arcade, in the same transaction.
+
+## How to run it
+
+Node 22.12 or newer. One command, and there is nothing to configure:
+
+```
+npm install && npm start
+```
+
+Open http://localhost:5200. It uses the same contract on the Stellar test network as the live site.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests for the store, the uploads and the rules every game must follow |
+| `npm run contract:test` | The contract's tests (Rust) |
+| `tools/deploy.sh <site>` | Puts your own copy of the contract on the test network and stocks it (Stellar CLI 30) |
+| `tools/review.sh <game>` | Approves a game that someone sent in |
+
+## What runs on Stellar
+
+Everything about money, ownership and clothes is in one Soroban contract, [`contract/src/lib.rs`](contract/src/lib.rs). There is no database of users, balances or purchases anywhere else.
+
+| | On the test network |
+|---|---|
+| Contract | [`CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST`](https://stellar.expert/explorer/testnet/contract/CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST) |
+| Money | Circle's own test USDC, `USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` |
+| An account opened with a passkey | [`CCUUSRWY…`](https://stellar.expert/explorer/testnet/contract/CCUUSRWYIHGMW4KUXXEOYVCC7WTG473WNJGAYIYJVTFHML435KXNGQUB) |
+| That account buying the pickaxe inside Dig | [`f6c00dd0…`](https://stellar.expert/explorer/testnet/tx/f6c00dd0e3cdbbe0b84a6c3e77254731f6758c4ad90d069c4ffac974e15a4f64) |
+| An outfit being saved | [`74dc5b4f…`](https://stellar.expert/explorer/testnet/tx/74dc5b4f3b3cc5820a86d7233b3577c9cf2c91f437f6b679e95d124d7c5f6b20) |
+| A game sent in from a ZIP | [`c2ab4c53…`](https://stellar.expert/explorer/testnet/tx/c2ab4c5317aa6a5da426f224c538ed7fd712109c5c1d8207ece7af59028a06ec) |
+
+- `buy` pays the creator and the arcade in the same step. The contract never holds anyone's money, so there is nothing to withdraw and nothing to lose.
+- `skin_of` returns what an address is wearing as pictures, not links. Any game or website can read it without asking us, and it still works if this website disappears.
+- `add_game` is open to anyone. A game appears in the store only after `review_game`, once someone has seen that it dresses the player and is free to finish.
+- **Three ways in.** A passkey opens a smart account (OpenZeppelin's contract, through Smart Account Kit) whose key never leaves the device. Freighter, LOBSTR, xBull and Albedo connect through Stellar Wallets Kit. And there is a plain test account for devices with neither.
+- Test USDC is not invented here: it is bought with Friendbot's XLM on Stellar's own exchange.
+
+## Make a game for it
+
+```html
+<script src="https://chamelotgame.pages.dev/square.js"></script>
+<script type="module">
+  const square = await Square.ready()
+
+  square.onSkin(() => {                          // now, and whenever they change clothes
+    hero.body.texture = square.piece('shirt')    // a 128 x 128 canvas
+    hero.legs.color = square.color('trousers')   // or just its colour
+    hero.hat.visible = square.has('hat')
+  })
+
+  sign.text = square.price('Golden pickaxe')     // '0.30 USDC'
+  if (await square.buy('Golden pickaxe')) digTwiceAsFast()
+</script>
+```
+
+Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square picture can be a texture, a sprite, a colour or a letter, so a text game can dress you too.
+
+[`public/square.js`](public/square.js) is the whole API and has no dependencies. [`examples/starter`](examples/starter/index.html) is a complete small game in one file: zip it and drop it in [For creators](https://chamelotgame.pages.dev/#/create). Opened on its own, outside the arcade, any game still works with sample clothes.
+
+**Games are not trusted.** Each one runs in a frame with no origin of its own. It cannot read the page, its storage or a wallet. All it can do is ask, and only the arcade's own window can take a payment.
+
+## What is not done, and what is not real
+
+- It runs on the Stellar **test network**. The money is test money.
+- The fees of passkey accounts are paid by a throwaway test account that lives in the browser and is filled by Friendbot. It cannot touch the player's money. On the real network that job belongs to a relayer, and we have not built one.
+- The account for devices without a passkey keeps its key in the browser's storage. Fine for play money only.
+- Smart Account Kit has not been audited, and neither has our contract.
+- Passkeys were tested with a simulated fingerprint reader in Chromium. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
+- The five games were made by us, and so was the game under "From other creators": it is the starter, sent in through the upload page to prove that the path works. No outside creator has used it yet.
+- Textures are all free today. The contract can already sell them (`list_texture`, with tests), but the site does not.
+- Reviewing a game is done by a person with a command. There are no refunds and no ratings.
+- Being over 18 is asked, not verified.
+
+## How it is built
+
+| Folder | What is inside |
+|---|---|
+| `contract/` | The Soroban contract and its tests |
+| `public/square.js` | The API that games use |
+| `src/` | The store, the wardrobe and the talk with Stellar. Plain JavaScript, no framework |
+| `games/` | Rooftops (three.js), Dig (Phaser), Roll (Babylon.js), Hats (KAPLAY) and Monday (no engine) |
+| `functions/` | Two small Cloudflare functions that receive and serve uploaded games |
+| `kit/` | A three.js person that wears the seven pictures, free to copy |
+
+Built on 1 January 2027 for Stellar Hacks: Full Orbit. The code was written with Claude Code. Pictures were generated with Codex, and none of them shows a real person. Fonts: Shrikhand and Onest, both under the Open Font License. Code is under the [MIT License](LICENSE).

@@ -1,0 +1,15 @@
+# Games run in a frame without an origin, so the files they load must be open to any origin.
+/games/*
+  Access-Control-Allow-Origin: *
+/game/*
+  Access-Control-Allow-Origin: *
+/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/textures/*
+  Access-Control-Allow-Origin: *
+/square.js
+  Access-Control-Allow-Origin: *
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

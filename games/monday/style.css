@@ -1,0 +1,10 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #efe6cf; touch-action: none; user-select: none; -webkit-user-select: none; font: 700 16px/1.35 'Courier New', Courier, monospace; color: #24201c; }
+#sheet { width: 100%; height: 100%; display: block; }
+#panel { position: fixed; inset: 15% 0 auto; display: grid; justify-items: center; gap: 16px; padding: 0 14px; text-align: center; pointer-events: none; }
+#panel[hidden] { display: none; }
+#panel h1 { margin: 0; font-size: clamp(48px, 13vw, 118px); line-height: .9; letter-spacing: -.05em; text-shadow: 1.5px 0 0 #24201c, 3px 4px 0 rgba(163, 40, 28, .35); }
+#panel p { margin: 0; max-width: 40ch; padding: 4px 10px; background: #efe6cf; }
+button { padding: 12px 20px; border: 0; font: inherit; font-size: 20px; color: #efe6cf; background: #24201c; cursor: pointer; pointer-events: auto; }
+button::before { content: '[ '; } button::after { content: ' ]'; }
+button:hover { background: #a3281c; }
+button:focus-visible { outline: 2px dashed #a3281c; outline-offset: 3px; }

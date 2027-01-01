@@ -1,0 +1,45 @@
+{
+  "network": "testnet",
+  "contract": "CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST",
+  "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "usdcIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "arcade": "GAJA3Y2S5OI5YXAMD34QCSGIV4YXZL4TW4DJFBUOWI4OBK5DGV6GBZ5W",
+  "creator": "GDB3KKYTYVM6NEATG6KMAZCWELRURYL4MVRYRVAJT4CX55UKUQGC3BFQ",
+  "games": {
+    "rooftops": {
+      "items": {
+        "boots": 1,
+        "headstart": 2
+      },
+      "id": 1
+    },
+    "dig": {
+      "items": {
+        "pickaxe": 3,
+        "air": 4
+      },
+      "id": 2
+    },
+    "roll": {
+      "items": {
+        "patch": 5,
+        "far": 6
+      },
+      "id": 3
+    },
+    "hats": {
+      "items": {
+        "glue": 7,
+        "pile": 8
+      },
+      "id": 4
+    },
+    "monday": {
+      "items": {
+        "umbrella": 9,
+        "late": 10
+      },
+      "id": 5
+    }
+  }
+}

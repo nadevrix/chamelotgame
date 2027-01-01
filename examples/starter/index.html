@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starter: catch the coins</title>
+    <style>
+      body { margin: 0; overflow: hidden; background: #24486b; touch-action: none; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+    <script src="https://chamelotgame.pages.dev/square.js"></script>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      // The smallest complete game: it dresses the player, has a fitting room and sells one shortcut.
+      const square = await Square.ready()
+      const canvas = document.querySelector('canvas')
+      const g = canvas.getContext('2d')
+      const MAGNET = 'Coin magnet' // the same name you give it when you send the game in
+      let x = 0.5, coins = [], score = 0, last = performance.now(), asking = false
+
+      square.onSkin(() => {}) // we draw every frame anyway, so there is nothing to refresh
+
+      const aim = (e) => { x = e.clientX / innerWidth }
+      addEventListener('pointermove', aim)
+      addEventListener('pointerdown', async (e) => {
+        aim(e)
+        if (square.fitting || square.owned(MAGNET) || asking || e.clientX > 190 || e.clientY > 110) return
+        asking = true // the magnet was touched: the arcade asks the player and takes the payment
+        await square.buy(MAGNET)
+        asking = false
+      })
+
+      function player(cx, feet, s) {
+        const draw = (piece, px, py, w, h) => square.has(piece) && g.drawImage(square.piece(piece), cx + px * s, feet + py * s, w * s, h * s)
+        draw('shoes', -3.2, -1.2, 3, 1.2); draw('shoes', 0.2, -1.2, 3, 1.2)
+        draw('trousers', -3, -5, 2.8, 4); draw('trousers', 0.2, -5, 2.8, 4)
+        draw('shirt', -3.4, -10.5, 6.8, 5.7)
+        draw('hair', -3.9, -17.6, 7.8, 6); draw('head', -3.2, -16.8, 6.4, 6.4)
+        draw('hat', -4.6, -18, 9.2, 1.2); draw('hat', -2.8, -21, 5.6, 3.2)
+      }
+
+      function frame(now) {
+        requestAnimationFrame(frame)
+        const dt = Math.min(0.05, (now - last) / 1000)
+        last = now
+        const W = canvas.width = innerWidth, H = canvas.height = innerHeight
+        const feet = H * (square.fitting ? 0.86 : 0.94), s = H * (square.fitting ? 0.036 : 0.016)
+        if (square.fitting) return player(W / 2, feet, s)
+
+        const reach = square.owned(MAGNET) ? 130 : 60
+        if (!asking && Math.random() < dt * 1.6) coins.push({ x: Math.random(), y: -0.05 })
+        g.fillStyle = '#ffc83d'
+        coins = coins.filter((c) => {
+          if (!asking) c.y += dt * 0.35
+          if (Math.hypot((c.x - x) * W, c.y * H - feet + s * 10) < reach) { score++; return false }
+          g.beginPath(); g.arc(c.x * W, c.y * H, 14, 0, 7); g.fill()
+          return c.y < 1.1
+        })
+        player(x * W, feet, s)
+        g.font = '700 30px system-ui'; g.textAlign = 'right'; g.fillStyle = '#fff'
+        g.fillText(score, W - 24, 46)
+        if (!square.owned(MAGNET)) {
+          g.textAlign = 'left'; g.font = '700 16px system-ui'
+          g.fillText('🧲 ' + MAGNET, 20, 42); g.fillText(square.price(MAGNET), 20, 66)
+        }
+      }
+      requestAnimationFrame(frame)
+    </script>
+  </body>
+</html>
