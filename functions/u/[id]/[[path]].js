@@ -7,6 +7,14 @@ const TYPES = {
   mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', txt: 'text/plain',
 }
 
+// Someone else's code. Even opened on its own, it gets no access to this site's storage or wallets, and it can
+// only load what came in its ZIP and what this site serves: nothing can be swapped in after the review.
+const policy = (site) => [
+  'sandbox allow-scripts allow-pointer-lock',
+  `default-src ${site} https://chamelotgame.pages.dev 'unsafe-inline' 'unsafe-eval' blob: data:`,
+  "frame-src 'none'", "form-action 'none'", "base-uri 'none'",
+].join('; ')
+
 export async function onRequestGet({ request, params, env }) {
   const path = [params.path ?? []].flat().join('/') || 'index.html'
   if (!params.path?.length && !new URL(request.url).pathname.endsWith('/')) return Response.redirect(`${request.url}/`, 301)
@@ -16,8 +24,7 @@ export async function onRequestGet({ request, params, env }) {
   return new Response(file, {
     headers: {
       'Content-Type': TYPES[path.split('.').pop().toLowerCase()] ?? 'application/octet-stream',
-      // Someone else's code: even opened on its own, it gets no access to this site's storage or wallets.
-      'Content-Security-Policy': 'sandbox allow-scripts allow-pointer-lock',
+      'Content-Security-Policy': policy(new URL(request.url).origin),
       'Access-Control-Allow-Origin': '*',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'public, max-age=86400',

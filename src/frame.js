@@ -12,6 +12,10 @@ export function gameFrame(game, { fitting = false, player = null, owned = () => 
     src: game.url + (fitting ? `${game.url.includes('?') ? '&' : '?'}fitting` : ''),
     title: game.name, sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay; fullscreen; gamepad',
   })
+  // The address was reviewed, and only that address. A game that walks off to another page is shut.
+  let loads = 0
+  frame.addEventListener('load', () => { if (++loads > 1) frame.remove() })
+  let asking = false
   let quietUntil = 0
   const tell = (type, data) => frame.contentWindow?.postMessage({ square: 1, type, ...data }, '*')
 
@@ -24,10 +28,13 @@ export function gameFrame(game, { fitting = false, player = null, owned = () => 
     }
     if (type === 'worn') onDrawn?.()
     if (type === 'buy') {
-      const may = !fitting && Object.hasOwn(game.items ?? {}, item) && Date.now() > quietUntil
-      const ok = may && await buy(item)
-      if (may && !ok) quietUntil = Date.now() + 2000 // a no is a no: a game cannot ask again right away
-      tell('bought', { call, ok: !!ok, owned: await owned() })
+      let ok = false
+      if (!fitting && !asking && Object.hasOwn(game.items ?? {}, item) && Date.now() > quietUntil) {
+        asking = true // one question at a time
+        try { ok = !!await buy(item) } finally { asking = false }
+        if (!ok) quietUntil = Date.now() + 2000 // a no is a no: a game cannot ask again right away
+      }
+      tell('bought', { call, ok, owned: await owned() })
     }
   }
   const outfit = followOutfit((skin) => tell('skin', { skin }))
