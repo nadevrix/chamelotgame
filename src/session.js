@@ -1,4 +1,4 @@
-// Who is playing. Three doors: a passkey, a play-money account made on the spot, or the player's own wallet.
+// Who is playing: the player's own wallet, one made here with a passkey, or a play-money one for trying the site.
 // Nobody needs either of them to play; they are only for buying and for keeping clothes.
 
 const KEY = 'player'
@@ -46,11 +46,11 @@ async function wallets() {
 
 export const walletList = async () => (await wallets()).refreshSupportedWallets()
 
-export async function enterWithWallet(id) {
+export async function enterWithWallet(id, name) {
   const all = await wallets()
   all.setWallet(id)
   const { address } = await all.fetchAddress()
-  enter({ kind: 'wallet', wallet: id, address })
+  enter({ kind: 'wallet', wallet: id, name, address })
 }
 
 /** The function that signs for the current player. A wallet asks them; a test account just does it. */

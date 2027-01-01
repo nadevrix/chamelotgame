@@ -22,7 +22,7 @@ People who play short web games and want to look like themselves, without learni
 
 1. Open [chamelotgame.pages.dev](https://chamelotgame.pages.dev) and go to **Wardrobe**. Change something and watch the game below it change too.
 2. Open **Dig**. Next to you there is a steel pickaxe on a pedestal, at 0.30 USDC. Touch it.
-3. Choose **Use my fingerprint** (or your face, or your PIN). In about twenty seconds you have an account of your own with 5 test USDC. No seed phrase, no fees, no wallet to install. On a device without any of that, choose **This device has no fingerprint**.
+3. Connect a wallet: Freighter, LOBSTR, xBull or Albedo. If you have none, choose **Try with a test wallet**, which opens by itself with 5 test USDC, or **Create a wallet here**, which is approved with the lock of your device (PIN, face or fingerprint) and has no seed phrase.
 4. Pay. The window links to the payment on Stellar: 0.285 went to the creator and 0.015 to the arcade, in the same transaction.
 
 ## How to run it
@@ -58,7 +58,7 @@ Everything about money, ownership and clothes is in one Soroban contract, [`cont
 - `buy` pays the creator and the arcade in the same step. The contract never holds anyone's money, so there is nothing to withdraw and nothing to lose.
 - `skin_of` returns what an address is wearing as pictures, not links. Any game or website can read it without asking us, and it still works if this website disappears.
 - `add_game` is open to anyone. A game appears in the store only after `review_game`, once someone has seen that it dresses the player and is free to finish. Uploaded games live at an address made from their own files, so a game cannot change after its review.
-- **Three ways in.** A passkey opens a smart account (OpenZeppelin's contract, through Smart Account Kit) whose key never leaves the device. Freighter, LOBSTR, xBull and Albedo connect through Stellar Wallets Kit. And there is a plain test account for devices with neither.
+- **Three ways in.** Freighter, LOBSTR, xBull and Albedo connect through Stellar Wallets Kit. People without a wallet can create one on the page: a passkey opens a smart account (OpenZeppelin's contract, through [Smart Account Kit](https://github.com/stellar/smart-account-kit)) whose key never leaves the device. And there is a plain test wallet, for trying the site.
 - Test USDC is not invented here: it is bought with Friendbot's XLM on Stellar's own exchange.
 
 ## Make a game for it
@@ -89,10 +89,10 @@ Why flat squares and not a 3D model? A 3D avatar only fits 3D games. A square pi
 
 - It runs on the Stellar **test network**. The money is test money.
 - The fees of passkey accounts are paid by a throwaway test account that lives in the browser and is filled by Friendbot. It cannot touch the player's money. On the real network that job belongs to a relayer, and we have not built one.
-- The account for devices without a passkey keeps its key in the browser's storage. Fine for play money only.
+- The test wallet keeps its key in the browser's storage. Fine for play money only.
 - Smart Account Kit has not been audited, and neither has our contract.
 - Passkeys were tested with a simulated fingerprint reader in Chromium. Paying with a real Freighter, LOBSTR, xBull or Albedo wallet has not been tested yet.
-- The five games were made by us, and so was the game under "From other creators": it is the starter, sent in through the upload page to prove that the path works. No outside creator has used it yet.
+- The five games were made by us, and so was "Starter: catch the coins": it is the example game, sent in through the upload page to prove that the path works. No outside creator has used it yet.
 - Textures are all free today. The contract can already sell them (`list_texture`, with tests), but the site does not. Whoever lists a picture first owns it, so before opening that door it needs a way to prove who made it.
 - Reviewing a game is done by a person with a command. There are no refunds and no ratings.
 - Being over 18 is asked, not verified.

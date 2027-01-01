@@ -7,6 +7,8 @@ import { say, t } from './text.js'
 
 const FEE = 0.05
 export const usd = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+// Freighter changed its name in 2026. Most people still look for the old one.
+const NAMES = { Varial: 'Freighter (Varial)', Freighter: 'Freighter (Varial)' }
 const short = (address) => `${address.slice(0, 4)}…${address.slice(-4)}`
 const onChain = (hash) => `https://stellar.expert/explorer/testnet/tx/${hash}`
 
@@ -38,6 +40,7 @@ async function busy(button, note, wait, job) {
   }
 }
 
+/** The button at the top: connect a wallet, or see the one that is connected. */
 export function purse() {
   const words = t()
   const player = current()
@@ -48,42 +51,44 @@ export function purse() {
     amount.textContent = money === undefined ? '–' : usd(money ?? 0)
   }
   draw()
-  return h('button.purse', { title: words.testMoney, onclick: () => account() }, h('i.coin', { 'aria-hidden': 'true' }), amount, ' USDC')
+  return h('button.purse', { title: words.account, onclick: () => account() },
+    h('i.coin', { 'aria-hidden': 'true' }), h('span', {}, amount, ' USDC'), h('small', { text: short(player.address) }))
 }
 
 /** Clothes saved on Stellar win over the ones this browser starts with. */
 const bringClothes = () => bank.loadOutfit().catch(console.warn)
 
-/** The doors. Resolves to true once the player is in. */
+/** Connect a wallet, or make one. Resolves to true once the player is in. */
 export function askToEnter(why) {
   const words = t()
   return sheet('doors', (close) => {
     const note = h('p.note', { role: 'status' })
-    const own = h('div.wallets')
-    const finger = h('button.scale.big', { text: words.finger })
-    finger.onclick = async () => { if (await busy(finger, note, words.making, () => enterWithPasskey(true))) close(true) }
-    const again = h('button.quiet', { text: words.again })
-    again.onclick = async () => { if (await busy(again, note, words.loading, () => enterWithPasskey(false))) { bringClothes(); close(true) } }
-    const guest = h('button.quiet', { text: words.guest })
-    guest.onclick = async () => { if (await busy(guest, note, words.making, enterAsGuest)) close(true) }
-    const wallet = h('button.bark.big', { text: words.wallet })
-    wallet.onclick = async () => {
-      let found = []
-      if (!await busy(wallet, note, words.loading, async () => { found = await walletList() })) return
-      note.textContent = ''
-      own.replaceChildren(...found.map((w) => h('button.wallet', {
-        disabled: !w.isAvailable,
+    const own = h('div.wallets', {}, h('p.note', { text: words.loading }))
+    walletList().then((found) => own.replaceChildren(...found.map((w) => {
+      const name = NAMES[w.name] ?? w.name
+      const face = [h('img', { src: w.icon, alt: '', width: 34, height: 34 }), h('strong', { text: name })]
+      if (!w.isAvailable) return h('a.wallet.missing', { href: w.url, target: '_blank', rel: 'noopener' }, ...face, h('small', { text: words.install }))
+      return h('button.wallet', {
         onclick: async (e) => {
-          if (!await busy(e.currentTarget, note, words.askWallet, () => enterWithWallet(w.id))) return
+          if (!await busy(e.currentTarget, note, words.askWallet, () => enterWithWallet(w.id, name))) return
           bringClothes()
           close(true)
         },
-      }, h('img', { src: w.icon, alt: '', width: 28, height: 28 }), w.name, w.isAvailable ? '' : h('small', { text: words.notHere }))))
+      }, ...face, h('small', { text: words.connect }))
+    }))).catch(() => own.replaceChildren(h('p.note', { text: words.noWallets })))
+
+    const make = (title, lead, enter) => {
+      const row = h('button.wallet.make', {}, h('span', {}, h('strong', { text: title }), h('small', { text: lead })))
+      row.onclick = async () => { if (await busy(row, note, words.making, enter)) close(true) }
+      return row
     }
+    const again = h('button.quiet', { text: words.again })
+    again.onclick = async () => { if (await busy(again, note, words.loading, () => enterWithPasskey(false))) { bringClothes(); close(true) } }
     return [
-      h('h2', { text: words.enterTitle }), h('p', { text: why ?? words.enterLead }),
-      h('div.pair', {}, finger, h('small', { text: words.fingerLead }), wallet, h('small', { text: words.walletLead })),
-      own, note, h('div.others', {}, again, guest, h('button.quiet', { text: words.later, onclick: () => close(false) })),
+      h('h2', { tabIndex: -1, autofocus: true, text: words.enterTitle }), h('p', { text: why ?? words.enterLead }), own,
+      h('h3', { text: words.noWallet }),
+      h('div.wallets', {}, make(words.finger, words.fingerLead, () => enterWithPasskey(true)), make(words.guest, words.guestLead, enterAsGuest)),
+      note, h('div.others', {}, again, h('button.quiet', { text: words.later, onclick: () => close(false) })),
     ]
   })
 }
@@ -94,11 +99,18 @@ function account() {
   return sheet('account', (close) => {
     const note = h('p.note', { role: 'status' })
     const more = h('button.bark', { text: words.topUp })
-    more.onclick = async () => { if (await busy(more, note, words.making, () => bank.topUp())) { note.textContent = words.done; more.disabled = false } }
+    more.onclick = async () => { if (await busy(more, note, player.kind === 'wallet' ? words.askWallet : words.adding, () => bank.topUp())) { note.textContent = words.done; more.disabled = false; drawMoney() } }
+    const money = h('b', { text: '…' })
+    const drawMoney = () => bank.balance().then((n) => { money.textContent = `${usd(n ?? 0)} USDC` }, () => { money.textContent = '–' })
+    drawMoney()
+    const copy = h('button.quiet', { text: words.copy, onclick: async () => { await navigator.clipboard.writeText(player.address); copy.textContent = words.copied } })
     const receipts = bank.receipts()
     return [
       h('h2', { text: words.account }),
-      h('p', {}, `${words.is[player.kind]} `, h('a', { href: `https://stellar.expert/explorer/testnet/${player.kind === 'passkey' ? 'contract' : 'account'}/${player.address}`, target: '_blank', rel: 'noopener', text: short(player.address) })),
+      h('dl', {},
+        h('dt', { text: words.kind }), h('dd', { text: player.name ?? words.is[player.kind] }),
+        h('dt', { text: words.address }), h('dd', {}, h('a', { href: `https://stellar.expert/explorer/testnet/${player.kind === 'passkey' ? 'contract' : 'account'}/${player.address}`, target: '_blank', rel: 'noopener', title: player.address, text: short(player.address) }), copy),
+        h('dt', { text: words.balance }), h('dd', {}, money)),
       h('h3', { text: words.bought }),
       receipts.length
         ? h('ul.receipts', {}, ...receipts.map((r) => h('li', {}, `${say(r.item)} · ${r.game} `, h('a', { href: onChain(r.hash), target: '_blank', rel: 'noopener', text: words.proof }))))
@@ -124,7 +136,7 @@ export async function askToBuy(game, code) {
     pay.onclick = async () => {
       let hash = null
       no.disabled = true
-      const ok = await busy(pay, note, words.buying, async () => {
+      const ok = await busy(pay, note, current().kind === 'wallet' ? words.askWallet : words.buying, async () => {
         if ((await bank.balance() ?? 0) < item.price) await bank.topUp()
         hash = await bank.buy(game, code)
       })
@@ -137,6 +149,7 @@ export async function askToBuy(game, code) {
     return [
       h('small', { text: game.name }), h('h2', { tabIndex: -1, autofocus: true, text: say(item.name) }), h('p', { text: item.once ? words.buyOnce : words.buyAgain }),
       h('dl', {},
+        h('dt', { text: words.from }), h('dd', { text: short(current().address) }),
         h('dt', { text: words.creator }), h('dd', { text: usd(item.price * (1 - FEE)) }),
         h('dt', { text: words.arcade }), h('dd', { text: usd(item.price * FEE) })),
       note, row,

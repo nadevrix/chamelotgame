@@ -5,15 +5,15 @@ export const PIECES = ['head', 'hair', 'shirt', 'trousers', 'shoes', 'hat', 'ext
 export const GAMES = [
   {
     id: 'rooftops', name: 'Rooftops', engine: 'three.js', url: '/games/rooftops/',
-    about: { en: 'Run across the city. Do not look down.', es: 'Corre por los techos. No mires abajo.' },
+    about: { en: 'Run and jump from roof to roof.', es: 'Corre y salta de techo en techo.' },
     items: {
-      boots: { price: 0.5, once: true, name: { en: 'Air boots', es: 'Botas de aire' }, does: { en: 'Jump twice.', es: 'Salta dos veces.' } },
+      boots: { price: 0.5, once: true, name: { en: 'Air boots', es: 'Botas de aire' }, does: { en: 'Lets you jump twice.', es: 'Te deja saltar dos veces.' } },
       headstart: { price: 0.1, name: { en: '250 m head start', es: 'Ventaja de 250 m' } },
     },
   },
   {
     id: 'dig', name: 'Dig', engine: 'Phaser', url: '/games/dig/',
-    about: { en: 'One tank of air. How deep can you get?', es: 'Un tanque de aire. ¿Qué tan hondo llegas?' },
+    about: { en: 'Dig as deep as you can before your air runs out.', es: 'Cava lo más hondo que puedas antes de quedarte sin aire.' },
     items: {
       pickaxe: { price: 0.3, once: true, name: { en: 'Steel pickaxe', es: 'Pico de acero' }, does: { en: 'Digs twice as fast.', es: 'Cava el doble de rápido.' } },
       air: { price: 0.1, name: { en: 'Spare air tank', es: 'Tanque de aire extra' } },
@@ -21,25 +21,25 @@ export const GAMES = [
   },
   {
     id: 'roll', name: 'Roll', engine: 'Babylon.js', url: '/games/roll/',
-    about: { en: 'You are the ball. Mind the holes.', es: 'Tú eres la pelota. Cuidado con los huecos.' },
+    about: { en: 'Roll along the track and avoid the gaps.', es: 'Rueda por la pista y evita los huecos.' },
     items: {
-      patch: { price: 0.4, once: true, name: { en: 'Patch kit', es: 'Kit de parches' }, does: { en: 'Survive one fall.', es: 'Sobrevive a una caída.' } },
+      patch: { price: 0.4, once: true, name: { en: 'Patch kit', es: 'Kit de parches' }, does: { en: 'Saves you from one fall.', es: 'Te salva de una caída.' } },
       far: { price: 0.1, name: { en: '300 m head start', es: 'Ventaja de 300 m' } },
     },
   },
   {
     id: 'hats', name: 'Hats', engine: 'KAPLAY', url: '/games/hats/',
-    about: { en: 'Wear every hat at once.', es: 'Ponte todos los sombreros a la vez.' },
+    about: { en: 'Catch the hats and keep the tower standing.', es: 'Atrapa los sombreros y mantén la torre en pie.' },
     items: {
-      glue: { price: 0.3, once: true, name: { en: 'Hat glue', es: 'Pegamento para sombreros' }, does: { en: 'Lose fewer hats.', es: 'Pierde menos sombreros.' } },
+      glue: { price: 0.3, once: true, name: { en: 'Hat glue', es: 'Pegamento para sombreros' }, does: { en: 'The tower leans less.', es: 'La torre se inclina menos.' } },
       pile: { price: 0.1, name: { en: 'Pile of 10 hats', es: 'Torre de 10 sombreros' } },
     },
   },
   {
     id: 'monday', name: 'Monday', engine: { en: 'No engine', es: 'Sin motor' }, url: '/games/monday/',
-    about: { en: 'Survive it until five o’clock.', es: 'Sobrevívelo hasta las cinco.' },
+    about: { en: 'Dodge the memos until the workday ends.', es: 'Esquiva los avisos hasta que termine la jornada.' },
     items: {
-      umbrella: { price: 0.3, once: true, name: { en: 'Umbrella', es: 'Paraguas' }, does: { en: 'Blocks the first memo.', es: 'Para el primer aviso.' } },
+      umbrella: { price: 0.3, once: true, name: { en: 'Umbrella', es: 'Paraguas' }, does: { en: 'Blocks one memo a day.', es: 'Detiene un aviso por día.' } },
       late: { price: 0.1, name: { en: 'Arrive late', es: 'Llegar tarde' } },
     },
   },
@@ -48,14 +48,14 @@ export const GAMES = [
 const texture = (id, en, es) => ({ id, name: { en, es }, url: `/textures/${id}.webp` })
 
 const FACES = [
-  texture('face-sly', 'Up to something', 'Tramando algo'),
-  texture('face-tired', 'Three hours of sleep', 'Tres horas de sueño'),
+  texture('face-sly', 'Sly smile', 'Sonrisa pícara'),
+  texture('face-tired', 'Tired', 'Cara de sueño'),
   texture('face-freckles', 'Freckles', 'Pecas'),
-  texture('face-moustache', 'The moustache', 'El bigote'),
-  texture('face-alien', 'Third eye', 'Tercer ojo'),
-  texture('face-robot', 'Tin face', 'Cara de lata'),
-  texture('face-angry', 'Lost the match', 'Perdió la partida'),
-  texture('face-hearts', 'On holiday', 'De vacaciones'),
+  texture('face-moustache', 'Moustache', 'Bigote'),
+  texture('face-alien', 'Three eyes', 'Tres ojos'),
+  texture('face-robot', 'Robot', 'Robot'),
+  texture('face-angry', 'Angry', 'Enojo'),
+  texture('face-hearts', 'Heart glasses', 'Lentes de corazón'),
 ]
 const HAIR = [
   texture('hair-curls', 'Black curls', 'Rizos negros'),
