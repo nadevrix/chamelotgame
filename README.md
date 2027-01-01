@@ -4,7 +4,7 @@
 
 **Dress once. Play everything.** An arcade of free web games where you are the same person, in the same clothes, in every one of them, no matter what each game was built with.
 
-**[Play it](https://chamelotgame.pages.dev)** · **[The contract on Stellar](https://stellar.expert/explorer/testnet/contract/CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST)** · **[Make a game for it](https://chamelotgame.pages.dev/#/create)**
+**[Play it](https://chamelotgame.pages.dev)** · **[Watch the trailer](https://youtu.be/cBE2bUCnfm4)** · **[The contract on Stellar](https://stellar.expert/explorer/testnet/contract/CB7AZIX55KHNHAWGRXKLWB2YUAQAV47AUBLKACZL4PD5FEQ5WA7EK7ST)** · **[Make a game for it](https://chamelotgame.pages.dev/#/create)**
 
 ![The same person in five games: 3D, pixel art, a ball, paper and typed letters](docs/same-you.webp)
 
